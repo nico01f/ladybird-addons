@@ -1,0 +1,22 @@
+name: Policy or gate proposal
+description: Propose a change to a policy, a scanner rule or a gate
+labels: ["docs"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What gap or false positive exists today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Which document or rule changes, and how?
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk of the change
