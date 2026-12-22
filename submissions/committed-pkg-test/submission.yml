@@ -1,0 +1,13 @@
+schema_version: 1
+slug: committed-pkg-test
+name: "Committed Package Test"
+version: "1.0.0"
+description: "Verifies that the gate rejects a package committed to the repository instead of object storage."
+source_url: https://github.com/nico01f/ladybird-addons/tree/main/examples/hello-ladybird
+license: MIT
+ai_assisted: false
+channel_requested: dev
+sha256: "7d67fb67c2c10846195c71f1db8572e38c981f985951601622545bccc91fd918"
+package_url: https://sxjbg6srfhru6vgj.public.blob.vercel-storage.com/packages/7d67fb67c2c10846195c71f1db8572e38c981f985951601622545bccc91fd918.zip
+tested_ladybird_version: "2026.51.2"
+example: true
