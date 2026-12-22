@@ -39,7 +39,7 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[doc]"
 
       <div className="row g-4">
         <aside className="col-lg-3 lb-policy-aside">
-          <div className="card shadow-sm sticky-lg-top" style={{ top: "5.5rem" }}>
+          <div className="card shadow-sm sticky-lg-top lb-policy-sidecard">
             <div className="card-body">
               <div className="fw-semibold mb-2" style={{ color: "var(--lb-ink)" }}>
                 All policies

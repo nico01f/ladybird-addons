@@ -1140,6 +1140,12 @@ small,
   min-height: 36px;
 }
 
+@media (min-width: 992px) {
+  .lb-policy-sidecard {
+    top: 5.5rem;
+  }
+}
+
 @media (max-width: 991.98px) {
   .lb-policy-aside .card {
     border: 0;
