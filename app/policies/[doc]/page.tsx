@@ -22,7 +22,7 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[doc]"
   const slugs = getPolicySlugs();
 
   return (
-    <div className="container py-4 py-lg-5">
+    <div className="container lb-page">
       <nav aria-label="breadcrumb" className="mb-3">
         <ol className="breadcrumb mb-0 small">
           <li className="breadcrumb-item">
@@ -38,13 +38,13 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[doc]"
       </nav>
 
       <div className="row g-4">
-        <aside className="col-lg-3">
+        <aside className="col-lg-3 lb-policy-aside">
           <div className="card shadow-sm sticky-lg-top" style={{ top: "5.5rem" }}>
             <div className="card-body">
-              <div className="text-uppercase small fw-bold text-secondary mb-2" style={{ letterSpacing: "0.12em" }}>
+              <div className="fw-semibold mb-2" style={{ color: "var(--lb-ink)" }}>
                 All policies
               </div>
-              <ul className="list-unstyled mb-0 small d-grid gap-2">
+              <ul className="lb-policy-nav small">
                 {slugs.map((slug) => (
                   <li key={slug}>
                     <Link className={slug === doc ? "fw-bold text-decoration-none" : "text-decoration-none"} href={`/policies/${slug}`}>

@@ -20,6 +20,9 @@ Living state document for contributors and future sessions. Update it in the sam
   download the package from `package_url` (https only, size and timeout limits, redirect limit) and verify its
   SHA-256 against the submission and against the registry entry before scanning.
 - Signature chain verification is not implemented. Every listing is limited to `dev`.
+- Visual system follows ladybird.org (palette, General Sans, indigo band, pill buttons). Tokens, decisions and
+  exceptions live in `docs/design.md`; the only bundled font is `app/fonts/GeneralSans-Variable.woff2` (see
+  `app/fonts/NOTICE.md`).
 
 ## Commands
 

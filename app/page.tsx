@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Catalog, { type CatalogEntry } from "@/components/Catalog";
-import { GITHUB_URL } from "@/lib/constants";
+import { formatBytes, GITHUB_URL } from "@/lib/constants";
 import { latestVersion, loadRegistry } from "@/lib/registry";
 
 export default function HomePage() {
@@ -22,173 +22,273 @@ export default function HomePage() {
 
   const signedCount = extensions.filter((ext) => latestVersion(ext).signing === "moz_signed").length;
   const devCount = extensions.length - signedCount;
+  const featuredExt = extensions[0];
+  const featured = entries[0];
+  const featuredVersion = featuredExt ? latestVersion(featuredExt) : null;
+  const featuredPermissions = featuredExt ? featuredVersion?.permissions.api.length ?? 0 : 0;
+
+  const steps = [
+    {
+      icon: "bi-git",
+      title: "Open a pull request",
+      href: "/policies/publishing",
+      body: (
+        <>
+          Upload the package to external storage, then add <code>submissions/&lt;slug&gt;/submission.yml</code> with its
+          https URL and SHA-256. Package bytes never enter git.
+        </>
+      ),
+    },
+    {
+      icon: "bi-shield-check",
+      title: "Security gates run",
+      href: "/policies/security-gates",
+      body: (
+        <>
+          The gates download the package, verify the hash and scan structure, manifest, permissions, code, hidden
+          content and secrets. Reports ship as JSON, Markdown and SARIF.
+        </>
+      ),
+    },
+    {
+      icon: "bi-person-check",
+      title: "Moderator review",
+      href: "/policies/review-process",
+      body: (
+        <>
+          A moderator reads the report, installs the package in Ladybird and approves, requests changes or rejects. The
+          decision stays on the pull request.
+        </>
+      ),
+    },
+    {
+      icon: "bi-box-seam",
+      title: "Merge and publish",
+      href: "/policies/publishing",
+      body: (
+        <>
+          Only an approved pull request reaches main. The registry entry pins the exact SHA-256 and the channel the
+          version is allowed in.
+        </>
+      ),
+    },
+  ];
 
   return (
     <>
-      <section className="lb-hero py-5">
-        <div className="container py-4">
-          <div className="row align-items-center g-5">
-            <div className="col-lg-7">
-              <div className="lb-eyebrow mb-2">Community marketplace for Ladybird</div>
-              <h1 className="display-4 fw-bold mb-3" style={{ letterSpacing: "-0.03em" }}>
-                Extensions for Ladybird, checked before anyone installs them.
-              </h1>
-              <p className="lead mb-4">
-                Every package passes automated security gates, then a human moderator reviews the report before it
-                can merge. Signed releases install with one file pick in Ladybird. Everything else is labeled dev.
+      <section className="lb-hero">
+        <div className="container">
+          <h1 className="lb-hero-title lb-rise">Extensions for Ladybird, checked before you install.</h1>
+          <p className="lb-hero-desc lb-rise lb-rise-2">
+            A community-run marketplace for extensions built for the Ladybird browser. Every package passes automated
+            security gates and a human review before it is listed.
+          </p>
+          <div className="lb-hero-actions lb-rise lb-rise-3">
+            <Link className="btn btn-primary btn-lg lb-cta" href="#catalog">
+              <span className="lb-cta-icon" aria-hidden="true">
+                <i className="bi bi-arrow-down" />
+              </span>
+              Browse catalog
+            </Link>
+            <Link className="btn btn-lg btn-outline-dark" href="/submit">
+              Submit an extension
+            </Link>
+            <a className="lb-hero-more" href={`${GITHUB_URL}/pulls`} target="_blank" rel="noreferrer">
+              Review the queue
+              <i className="bi bi-arrow-right" aria-hidden="true" />
+            </a>
+          </div>
+
+          {featured && featuredVersion ? (
+            <div className="lb-hero-shot lb-rise lb-rise-3" aria-label="Listing preview">
+              <div className="lb-window">
+                <div className="lb-window-bar">
+                  <span className="lb-window-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="lb-window-url">ladybird-addons.vercel.app/extensions/{featured.slug}</span>
+                </div>
+                <div className="lb-window-body">
+                  <div className="lb-window-main">
+                    <div>
+                      <div className="lb-window-head">
+                        <span className="lb-tile" aria-hidden="true">
+                          {featured.name
+                            .split(" ")
+                            .map((word) => word[0])
+                            .slice(0, 2)
+                            .join("")}
+                        </span>
+                        <h2 className="lb-window-title">{featured.name}</h2>
+                        <span className="lb-window-version">v{featured.version}</span>
+                        {featured.channel === "release" && featured.signing === "moz_signed" ? (
+                          <span className="lb-pill lb-pill-safe">Signed release</span>
+                        ) : (
+                          <span className="lb-pill lb-pill-dev">Dev only</span>
+                        )}
+                        {featured.example ? <span className="lb-pill lb-pill-neutral">Example</span> : null}
+                      </div>
+                      <p className="lb-window-summary">{featured.summary}</p>
+                      <div className="lb-meta-grid">
+                        <div className="lb-meta-cell">
+                          <span>Channel</span>
+                          <strong>{featured.channel}</strong>
+                        </div>
+                        <div className="lb-meta-cell">
+                          <span>Signature</span>
+                          <strong>{featured.signing === "moz_signed" ? "Mozilla" : "unsigned"}</strong>
+                        </div>
+                        <div className="lb-meta-cell">
+                          <span>Min Ladybird</span>
+                          <strong>{featuredVersion.ladybird_min ?? "2026.51.0"}</strong>
+                        </div>
+                        <div className="lb-meta-cell">
+                          <span>Permissions</span>
+                          <strong>{featuredPermissions === 0 ? "none" : `${featuredPermissions} API`}</strong>
+                        </div>
+                      </div>
+                      <div className="lb-hash-strip">
+                        <span className="lb-pill lb-pill-safe">SAFE</span>
+                        <span>gates passed</span>
+                        <span aria-hidden="true">·</span>
+                        <span>sha256</span>
+                        <code>
+                          {featuredVersion.sha256.slice(0, 12)}…{featuredVersion.sha256.slice(-6)}
+                        </code>
+                        <span>pinned in the registry</span>
+                      </div>
+                    </div>
+                    <aside className="lb-window-aside">
+                      <h4>Package</h4>
+                      <div className="lb-aside-row">
+                        <span>Version</span>
+                        <strong>{featured.version}</strong>
+                      </div>
+                      <div className="lb-aside-row">
+                        <span>Size</span>
+                        <strong>{formatBytes(featuredVersion.size_bytes)}</strong>
+                      </div>
+                      <div className="lb-aside-row">
+                        <span>License</span>
+                        <strong>{featuredExt?.license}</strong>
+                      </div>
+                      <Link className="lb-window-link" href={`/extensions/${featured.slug}`}>
+                        Open the listing
+                        <i className="bi bi-arrow-right ms-1" aria-hidden="true" />
+                      </Link>
+                    </aside>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="lb-band">
+        <div className="container">
+          <h2>What makes this marketplace different</h2>
+          <p className="lb-band-lead">
+            Extensions are treated like code under review: hashed, scanned, signed where possible, and published only
+            after a person installs the package in Ladybird.
+          </p>
+          <ul className="lb-band-grid">
+            <li className="lb-band-item">
+              <h3>Scanned before review</h3>
+              <p>
+                Every pull request runs the security gates: zip safety, manifest compatibility, permissions, code
+                patterns, hidden content, secrets and signature metadata.
               </p>
-              <div className="d-flex flex-wrap gap-2">
-                <Link className="btn btn-danger btn-lg" href="#catalog">
-                  Browse catalog
-                </Link>
-                <Link className="btn btn-outline-light btn-lg" href="/submit">
-                  Submit an extension
-                </Link>
-                <a className="btn btn-outline-light btn-lg" href={`${GITHUB_URL}/pulls`} target="_blank" rel="noreferrer">
-                  <i className="bi bi-git me-1" aria-hidden="true" />
-                  Review queue
-                </a>
-              </div>
-            </div>
+            </li>
+            <li className="lb-band-item">
+              <h3>Reviewed by a person</h3>
+              <p>
+                A moderator reads the report and installs the package in Ladybird before approving. Nothing merges to
+                main without that approval.
+              </p>
+            </li>
+            <li className="lb-band-item">
+              <h3>Versioned in git</h3>
+              <p>
+                The registry is YAML in a public repository. Package bytes live in content-addressed storage and every
+                version pins its SHA-256.
+              </p>
+            </li>
+          </ul>
+          <p className="lb-band-meta">
+            {extensions.length} {extensions.length === 1 ? "listing" : "listings"} · {signedCount} signed · {devCount} dev
+            only. Signed releases install with one file pick; everything else is labeled dev.
+          </p>
+        </div>
+      </section>
+
+      <section className="lb-section" id="catalog">
+        <div className="container">
+          <div className="lb-section-head">
+            <h2 className="lb-h2">Published extensions</h2>
+            <span className="lb-section-note">Registry is versioned in git</span>
+          </div>
+          <Catalog entries={entries} />
+        </div>
+      </section>
+
+      <section className="lb-section lb-section-subtle">
+        <div className="container">
+          <div className="lb-section-head">
+            <h2 className="lb-h2">From pull request to listing</h2>
+          </div>
+          <div className="lb-link-cards">
+            {steps.map((step) => (
+              <Link className="lb-link-card" href={step.href} key={step.title}>
+                <i className={`bi ${step.icon} lb-link-icon`} aria-hidden="true" />
+                <span>
+                  <span className="lb-link-title">{step.title}</span>
+                  <p>{step.body}</p>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lb-section">
+        <div className="container">
+          <div className="row g-4 g-lg-5 align-items-start">
             <div className="col-lg-5">
-              <div className="card bg-dark text-light border-secondary shadow">
-                <div className="card-body p-4">
-                  <div className="text-uppercase small fw-bold mb-3" style={{ color: "#e6a091", letterSpacing: "0.12em" }}>
-                    How labels work
-                  </div>
-                  <div className="d-flex justify-content-between py-2 border-bottom border-secondary">
-                    <span>
-                      <span className="badge lb-badge-signed me-2">Signed</span>
-                      Mozilla-signed package, release channel
-                    </span>
-                    <span className="fw-semibold">{signedCount}</span>
-                  </div>
-                  <div className="d-flex justify-content-between py-2 border-bottom border-secondary">
-                    <span>
-                      <span className="badge lb-badge-dev me-2">Dev only</span>
-                      Unsigned or unverified, dev channel
-                    </span>
-                    <span className="fw-semibold">{devCount}</span>
-                  </div>
-                  <p className="small text-secondary mt-3 mb-0">
-                    Ladybird 2026.51.1 and later block unsigned packages by default. The dev channel explains the
-                    Advanced setting that allows them, one install at a time.
-                  </p>
-                </div>
-              </div>
+              <h2 className="lb-h2 mb-3">Installing a package in Ladybird</h2>
+              <p className="text-secondary mb-3">
+                Ladybird 2026.51.0 added extension installs from local files. Since 2026.51.1 it verifies Mozilla
+                signatures and blocks unsigned packages unless you opt in for each install.
+              </p>
+              <Link className="lb-tap" href="/policies/signing">Read the signing policy</Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="container mt-3">
-        <div className="lb-notice alert d-flex gap-2 align-items-start mb-0" role="note">
-          <i className="bi bi-info-circle mt-1" aria-hidden="true" />
-          <div>
-            Independent community project. Not affiliated with, sponsored by, or endorsed by the Ladybird project or
-            Mozilla. Ladybird is a trademark of its respective owners.
-          </div>
-        </div>
-      </div>
-
-      <section className="container py-5" id="catalog">
-        <div className="d-flex justify-content-between align-items-end mb-3">
-          <div>
-            <div className="text-uppercase small fw-bold text-secondary" style={{ letterSpacing: "0.12em" }}>
-              Catalog
-            </div>
-            <h2 className="lb-section-title h3 mb-0">Published extensions</h2>
-          </div>
-          <span className="text-muted small">Registry is versioned in git</span>
-        </div>
-        <Catalog entries={entries} />
-      </section>
-
-      <section className="container pb-5">
-        <div className="text-uppercase small fw-bold text-secondary" style={{ letterSpacing: "0.12em" }}>
-          Submission path
-        </div>
-        <h2 className="lb-section-title h3 mb-4">What happens between a pull request and a listing</h2>
-        <div className="row g-3">
-          {[
-            {
-              icon: "bi-git",
-              title: "1. Open a pull request",
-              body: "Upload the package to external storage, then add submissions/<slug>/submission.yml with its https URL and SHA-256. CI downloads those bytes, verifies the hash and scans them.",
-            },
-            {
-              icon: "bi-shield-check",
-              title: "2. Security gates run",
-              body: "Package limits, path and symlink checks, manifest compatibility, permission inventory, code patterns, hidden content, signatures and an optional semantic pass.",
-            },
-            {
-              icon: "bi-person-check",
-              title: "3. Moderator review",
-              body: "A moderator reads the report, installs the package in Ladybird, and approves, requests changes or rejects. Reviews are logged.",
-            },
-            {
-              icon: "bi-box-seam",
-              title: "4. Merge and publish",
-              body: "Only an approved pull request reaches main. The registry entry pins the exact SHA-256 and the channel it is allowed in.",
-            },
-          ].map((step) => (
-            <div className="col-md-6 col-xl-3" key={step.title}>
-              <div className="card h-100 shadow-sm">
+            <div className="col-lg-7">
+              <div className="card">
                 <div className="card-body">
-                  <i className={`bi ${step.icon} fs-4 text-danger`} aria-hidden="true" />
-                  <h3 className="h6 mt-2 mb-2">{step.title}</h3>
-                  <p className="small text-secondary mb-0">{step.body}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 d-flex flex-wrap gap-3 small">
-          <Link href="/policies/security-gates">Read the security gates</Link>
-          <Link href="/policies/review-process">Read the review process</Link>
-          <Link href="/policies/publishing">Publishing guide</Link>
-          <a href={`${GITHUB_URL}/blob/main/docs/policies/acceptable-use.md`} target="_blank" rel="noreferrer">
-            Acceptable use policy
-          </a>
-        </div>
-      </section>
-
-      <section className="container pb-5">
-        <div className="row g-4 align-items-start">
-          <div className="col-lg-5">
-            <div className="text-uppercase small fw-bold text-secondary" style={{ letterSpacing: "0.12em" }}>
-              Install
-            </div>
-            <h2 className="lb-section-title h3 mb-2">Installing a package in Ladybird</h2>
-            <p className="text-secondary">
-              Ladybird 2026.51.0 added extension installs from local files. Since 2026.51.1 it verifies Mozilla
-              signatures and blocks unsigned packages unless you opt in for each install.
-            </p>
-          </div>
-          <div className="col-lg-7">
-            <div className="card shadow-sm">
-              <div className="card-body">
-                <ol className="mb-3">
-                  <li className="mb-2">Download the package from the extension page.</li>
-                  <li className="mb-2">
-                    Open the <strong>Ladybird menu</strong> and choose <strong>Extensions</strong>.
-                  </li>
-                  <li className="mb-2">
-                    Pick <strong>Install from file</strong> and select the <code>.zip</code> or <code>.xpi</code> file.
-                  </li>
-                  <li className="mb-2">
-                    Read the permission prompt. Ladybird lists what the extension may do and which sites it can read
-                    or change.
-                  </li>
-                  <li>
-                    For a <span className="badge lb-badge-dev">Dev only</span> package, enable{" "}
-                    <em>Allow unsigned extensions</em> under Advanced settings first. Each install still asks for
-                    confirmation.
-                  </li>
-                </ol>
-                <div className="small text-secondary">
-                  Manifest V3 extensions whose background is only a service worker do not run in Ladybird 2026.51.x.
-                  Extensions do not run in private windows.
+                  <ol className="lb-steps mb-3">
+                    <li>Download the package from the extension page.</li>
+                    <li>
+                      Open the <strong>Ladybird menu</strong> and choose <strong>Extensions</strong>.
+                    </li>
+                    <li>
+                      Pick <strong>Install from file</strong> and select the <code>.zip</code> or <code>.xpi</code> file.
+                    </li>
+                    <li>
+                      Read the permission prompt. Ladybird lists what the extension may do and which sites it can read
+                      or change.
+                    </li>
+                    <li>
+                      For a <span className="lb-pill lb-pill-dev">Dev only</span> package, enable{" "}
+                      <em>Allow unsigned extensions</em> under Advanced settings first. Each install still asks for
+                      confirmation.
+                    </li>
+                  </ol>
+                  <div className="small text-secondary">
+                    Manifest V3 extensions whose background is only a service worker do not run in Ladybird 2026.51.x.
+                    Extensions do not run in private windows.
+                  </div>
                 </div>
               </div>
             </div>

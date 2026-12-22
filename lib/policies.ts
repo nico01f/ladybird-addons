@@ -24,7 +24,11 @@ function summaryFrom(markdown: string): string {
     .map((block) => block.trim())
     .find((block) => block && !block.startsWith("|") && !block.startsWith("#") && !block.startsWith("```"));
   if (!paragraph) return "";
-  return paragraph.replace(/[*`_>]/g, "").replace(/\s+/g, " ").slice(0, 180);
+  const normalized = paragraph.replace(/[*`_>]/g, "").replace(/\s+/g, " ");
+  if (normalized.length <= 180) return normalized;
+  const cut = normalized.slice(0, 180);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 120 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
 }
 
 export function getPolicySlugs(): string[] {

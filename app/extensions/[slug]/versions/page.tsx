@@ -25,7 +25,7 @@ export default async function VersionsPage({ params }: PageProps<"/extensions/[s
   const ascending = [...ext.versions].sort((a, b) => a.published_at.localeCompare(b.published_at));
 
   return (
-    <div className="container py-4 py-lg-5">
+    <div className="container lb-page">
       <nav aria-label="breadcrumb" className="mb-3">
         <ol className="breadcrumb mb-0 small">
           <li className="breadcrumb-item">
@@ -40,7 +40,7 @@ export default async function VersionsPage({ params }: PageProps<"/extensions/[s
         </ol>
       </nav>
 
-      <h1 className="lb-section-title h2 mb-1">{ext.name}: version history</h1>
+      <h1 className="lb-page-title mb-1">{ext.name}: version history</h1>
       <p className="text-secondary">Each row shows what changed in permissions compared with the previous version.</p>
 
       <div className="d-grid gap-3">

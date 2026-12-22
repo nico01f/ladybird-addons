@@ -52,18 +52,18 @@ export default function Catalog({ entries }: { entries: CatalogEntry[] }) {
 
   return (
     <div>
-      <div className="row g-2 align-items-center mb-3">
+      <div className="row g-2 align-items-center mb-4 lb-search">
         <div className="col-md-6">
           <label className="visually-hidden" htmlFor="catalog-search">
             Search extensions
           </label>
           <div className="input-group">
-            <span className="input-group-text bg-white">
+            <span className="input-group-text border-end-0">
               <i className="bi bi-search" aria-hidden="true" />
             </span>
             <input
               id="catalog-search"
-              className="form-control"
+              className="form-control border-start-0"
               type="search"
               placeholder="Search by name or purpose"
               value={query}
@@ -96,15 +96,55 @@ export default function Catalog({ entries }: { entries: CatalogEntry[] }) {
 
       {filtered.length === 0 ? (
         <div className="alert alert-light border">No extension matches those filters.</div>
+      ) : filtered.length === 1 ? (
+        (() => {
+          const entry = filtered[0];
+          return (
+            <article className="card lb-ext-card lb-ext-feature">
+              <div className="card-body">
+                <div className="lb-ext-feature-main">
+                  <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h3 className="h4 mb-0">
+                      <Link className="lb-ext-link" href={`/extensions/${entry.slug}`}>
+                        {entry.name}
+                      </Link>
+                    </h3>
+                    {entry.example ? <span className="badge lb-badge-example">Example</span> : null}
+                    {entry.channel === "release" && entry.signing === "moz_signed" ? (
+                      <span className="badge lb-badge-signed">Signed</span>
+                    ) : (
+                      <span className="badge lb-badge-dev">Dev only</span>
+                    )}
+                    {entry.aiAssisted ? <span className="badge lb-badge-ai">AI-assisted</span> : null}
+                  </div>
+                  <p className="lb-ext-summary mb-0">{entry.summary}</p>
+                </div>
+                <div className="lb-ext-feature-meta">
+                  <div className="lb-aside-row">
+                    <span>Version</span>
+                    <strong>v{entry.version}</strong>
+                  </div>
+                  <div className="d-flex flex-wrap gap-1">
+                    {entry.categories.map((item) => (
+                      <span className="badge text-bg-light" key={item}>
+                        {formatCategory(item)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })()
       ) : (
         <div className="row g-3">
           {filtered.map((entry) => (
             <div className="col-md-6 col-xl-4" key={entry.slug}>
-              <article className="card h-100 lb-ext-card shadow-sm">
+              <article className="card h-100 lb-ext-card">
                 <div className="card-body d-flex flex-column">
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
                     <h3 className="h5 mb-0">
-                      <Link className="text-decoration-none text-dark" href={`/extensions/${entry.slug}`}>
+                      <Link className="lb-ext-link" href={`/extensions/${entry.slug}`}>
                         {entry.name}
                       </Link>
                     </h3>
@@ -118,12 +158,12 @@ export default function Catalog({ entries }: { entries: CatalogEntry[] }) {
                       {entry.aiAssisted ? <span className="badge lb-badge-ai">AI-assisted</span> : null}
                     </div>
                   </div>
-                  <p className="text-secondary mb-3">{entry.summary}</p>
+                  <p className="lb-ext-summary mb-3">{entry.summary}</p>
                   <div className="mt-auto d-flex justify-content-between align-items-center small text-muted">
                     <span>v{entry.version}</span>
-                    <span className="d-flex gap-1">
+                    <span className="d-flex flex-wrap gap-1 justify-content-end">
                       {entry.categories.map((item) => (
-                        <span className="badge text-bg-light border" key={item}>
+                        <span className="badge text-bg-light" key={item}>
                           {formatCategory(item)}
                         </span>
                       ))}

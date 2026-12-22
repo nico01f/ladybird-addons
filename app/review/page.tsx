@@ -71,12 +71,9 @@ export default async function ReviewPage() {
   const { items, error } = await loadQueue();
 
   return (
-    <div className="container py-4 py-lg-5">
-      <div className="text-uppercase small fw-bold text-secondary" style={{ letterSpacing: "0.12em" }}>
-        Moderation
-      </div>
-      <h1 className="lb-section-title h2 mb-2">Review queue</h1>
-      <p className="text-secondary col-lg-9">
+    <div className="container lb-page">
+      <h1 className="lb-page-title mb-3">Review queue</h1>
+      <p className="lb-page-lead mb-4">
         Open pull requests that add a package under <code>submissions/</code> or change the registry. Each one must pass
         the <code>ci</code> and <code>extension-gates</code> checks and receive an approval from the moderator before it
         can merge. The repository ruleset blocks direct pushes and rejects merges without that approval.

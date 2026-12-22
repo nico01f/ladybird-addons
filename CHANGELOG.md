@@ -7,6 +7,13 @@ uses Semantic Versioning for the portal and `schema_version` for the registry.
 
 ### Changed
 
+- Redesigned the portal after the ladybird.org visual language: white canvas, violet accent `#6a39db`, brand
+  indigo band `#2a1373` to `#190c4a`, General Sans variable bundled locally, pill buttons, 12px cards, light
+  footer and a translucent sticky header with an original four-tile mark (`components/BrandMark.tsx`).
+- New home: light hero with radial glow and a browser-window preview built from real registry data, three-column
+  brand band, single-listing feature card in the catalog, 2x2 submission path cards, harmonised inner page
+  headers and 404 page. Decisions and exceptions in `docs/design.md`.
+
 - Package storage moved out of git to a public Vercel Blob store at content-addressed paths `packages/<sha256>.zip`.
   `submission.yml` and the registry require an https `package_url`; committed `.zip`/`.xpi` files under `submissions/`
   or `public/` are rejected by `validate:registry` and by the extension gates.

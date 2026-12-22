@@ -38,7 +38,7 @@ export default async function ExtensionPage({ params }: PageProps<"/extensions/[
   )}`;
 
   return (
-    <div className="container py-4 py-lg-5">
+    <div className="container lb-page">
       <nav aria-label="breadcrumb" className="mb-3">
         <ol className="breadcrumb mb-0 small">
           <li className="breadcrumb-item">
@@ -73,7 +73,7 @@ export default async function ExtensionPage({ params }: PageProps<"/extensions/[
             ))}
           </div>
 
-          <h1 className="lb-section-title mb-2">{ext.name}</h1>
+          <h1 className="lb-page-title mb-2">{ext.name}</h1>
           <p className="lead text-secondary">{ext.summary}</p>
 
           <div className="card shadow-sm mb-4">
@@ -123,7 +123,7 @@ export default async function ExtensionPage({ params }: PageProps<"/extensions/[
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h2 className="h5 mb-0">Versions</h2>
-                <Link className="small" href={`/extensions/${ext.slug}/versions`}>
+                <Link className="small lb-tap" href={`/extensions/${ext.slug}/versions`}>
                   Version details
                 </Link>
               </div>
@@ -222,7 +222,7 @@ export default async function ExtensionPage({ params }: PageProps<"/extensions/[
           <div className="card shadow-sm mb-3">
             <div className="card-body">
               <h2 className="h6">Links</h2>
-              <ul className="list-unstyled small mb-0 d-grid gap-2">
+              <ul className="lb-links-list small">
                 {ext.source ? (
                   <li>
                     <i className="bi bi-code-slash me-2" aria-hidden="true" />
