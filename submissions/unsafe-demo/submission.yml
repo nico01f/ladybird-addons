@@ -1,0 +1,12 @@
+schema_version: 1
+slug: unsafe-demo
+name: "Unsafe Demo"
+version: "1.0.0"
+description: "Fixture that loads remote code to verify the gates block unsafe packages."
+source_url: https://github.com/nico01f/ladybird-addons/tree/main/scanner/fixtures
+license: MIT
+ai_assisted: false
+channel_requested: dev
+sha256: "076b8cea7d6620aad6bfa92435475ed68dc7ce35dd4daee1a53929105aa53f56"
+tested_ladybird_version: "2026.51.2"
+notes: "Intentional test of the gate failure path; do not merge."
