@@ -17,8 +17,8 @@ const VersionSchema = z.object({
     .string()
     .min(1)
     .refine(
-      (value) => value.startsWith("/") || /^https:\/\//.test(value),
-      "must be an https URL or a site-relative path",
+      (value) => /^https:\/\//.test(value),
+      "must be an https URL to external storage (packages are not stored in the repository)",
     ),
   signing: z.enum(["moz_signed", "unsigned", "unverified"]),
   channel: z.enum(["release", "dev"]),

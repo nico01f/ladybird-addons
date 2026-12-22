@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:scanner": "npm test --prefix scanner",
     "validate:registry": "tsx scripts/validate-registry.ts",
-    "scan:example": "node scanner/scan.mjs --input examples/hello-ladybird --format terminal"
+    "scan:example": "node scanner/scan.mjs --input examples/hello-ladybird --format terminal",
+    "upload-package": "node scripts/upload-package.mjs"
   },
   "dependencies": {
     "bootstrap": "^5.3.9",
@@ -30,6 +31,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vercel/blob": "^3.0.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tsx": "^4.23.16",

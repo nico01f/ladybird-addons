@@ -28,7 +28,9 @@ export default function SubmitPage() {
       <div className="alert alert-secondary border small">
         <strong>Before you start:</strong> package your extension as a <code>.zip</code> or <code>.xpi</code> with{" "}
         <code>manifest.json</code> at the root, keep it under 10 MB compressed and 50 MB uncompressed, and use a public
-        source repository you can link. Read the{" "}
+        source repository you can link. Packages live in external object storage, never in git: upload the file to a
+        storage location and put the URL, SHA-256 and storage key in <code>submission.yml</code>. The gates reject any
+        committed <code>.zip</code> or <code>.xpi</code>. Read the{" "}
         <Link href="/policies/publishing">publishing guide</Link>, the{" "}
         <Link href="/policies/acceptable-use">acceptable use policy</Link> and, if AI helped write the code, the{" "}
         <Link href="/policies/ai-generated">AI-generated extensions policy</Link>.

@@ -114,7 +114,7 @@ export default function HomePage() {
             {
               icon: "bi-git",
               title: "1. Open a pull request",
-              body: "Add submissions/<slug>/ with the package and a submission.yml that hashes it. CI scans exactly those bytes.",
+              body: "Upload the package to external storage, then add submissions/<slug>/submission.yml with its https URL and SHA-256. CI downloads those bytes, verifies the hash and scans them.",
             },
             {
               icon: "bi-shield-check",

@@ -7,6 +7,7 @@ Nothing merges to `main` unless both pass and a moderator approves the pull requ
 
 | Gate | Blocks when |
 |------|-------------|
+| Package storage | Any `.zip` or `.xpi` committed under `submissions/` or `public/`; a `package_url` that is not https, returns an error, exceeds 10 MB, takes longer than 30 seconds or redirects more than 4 times |
 | Package integrity | Bad zip, encrypted entries, duplicate entries, more than 2000 entries, more than 20 path levels, more than 50 MB uncompressed, more than 10 MB compressed |
 | Path safety | Absolute paths, `..` traversal, Windows drive paths, backslash tricks, symlinks, special files, NUL bytes |
 | File types | Any extension outside the allowlist, with an explicit block on executables, libraries, installers, shell and script files, wasm, certificates and private keys |
@@ -19,10 +20,18 @@ Nothing merges to `main` unless both pass and a moderator approves the pull requ
 | Minification | Unreadable or obfuscated JavaScript, heavy hex escaping, source-map-free bundles |
 | Secrets | Private key blocks, cloud keys, GitHub, Slack or OpenAI-style tokens, `.env`, `.pem`, `.key` files |
 | Signatures | Signature metadata without a signature file, or metadata that cannot be verified; unsigned packages are limited to `dev` |
-| Submission folder | Missing `submission.yml`, schema errors, slug mismatch, zero or multiple packages, SHA-256 mismatch between the file and the submission |
-| Registry entry | Unknown package path, missing package file, SHA-256 mismatch with the pinned file, `release` channel without a verified Mozilla signature |
+| Submission folder | Missing `submission.yml`, schema errors, slug mismatch, missing `package_url`, committed package files, SHA-256 mismatch between the downloaded bytes and the submission |
+| Registry entry | Non-https `package_url`, download failure, SHA-256 mismatch with the downloaded bytes, `release` channel without a verified Mozilla signature |
 | Heuristic signatures | Crypto miner markers, cookie exfiltration pattern, keystroke capture with network send, clipboard read with network send, chat webhooks, remote form actions, decoded blob execution |
-| Repository supply chain | `npm audit --audit-level=high`, dependency review on pull requests, CodeQL analysis on main and pull requests |
+| Repository supply chain | `npm audit --audit-level=high`, dependency review on pull requests, CodeQL analysis on main and scheduled runs |
+
+## Package storage and hash binding
+
+Packages live in external object storage (Vercel Blob today), at content-addressed paths `packages/<sha256>.zip` or
+`.xpi`, with a public URL. The repository holds only YAML. The gate downloads the exact bytes from `package_url`,
+enforces https, a 10 MB cap, a 30 second timeout and at most 4 redirects, then checks the SHA-256 against both the
+submission and the registry entry before scanning. A URL whose bytes stop matching the pinned hash fails the gate;
+an attacker cannot swap the file behind a published hash.
 
 ## Scanner flow
 
@@ -72,4 +81,5 @@ is reported as `signature_present_unverified` and remains limited to `dev`. The 
 
 Static checks are a first filter, not a proof. Human review is mandatory. Rules are public, so an attacker can read
 them; the gates exist to remove obvious and accidental risks cheaply and to make the review consistent. A clean gate
-report never replaces the moderator install test.
+report never replaces the moderator install test. Storage availability is part of the chain: if a package URL goes
+offline, the listing download breaks even though the registry keeps the hash.

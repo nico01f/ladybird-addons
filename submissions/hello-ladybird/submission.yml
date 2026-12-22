@@ -8,5 +8,6 @@ license: MIT
 ai_assisted: false
 channel_requested: dev
 sha256: "7d67fb67c2c10846195c71f1db8572e38c981f985951601622545bccc91fd918"
-notes: Example submission kept in the repository so contributors can see the expected folder layout.
+package_url: https://sxjbg6srfhru6vgj.public.blob.vercel-storage.com/packages/7d67fb67c2c10846195c71f1db8572e38c981f985951601622545bccc91fd918.zip
+notes: Example submission kept in the repository so contributors can see the expected folder layout. The package lives in object storage, not in git.
 example: true

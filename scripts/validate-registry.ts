@@ -36,16 +36,31 @@ if (fs.existsSync(dir)) {
       continue;
     }
     for (const version of parsed.data.versions) {
-      if (version.package_url.startsWith("/")) {
-        const local = path.join(process.cwd(), "public", version.package_url.replace(/^\//, ""));
-        if (!fs.existsSync(local)) {
-          console.error(`FAIL ${entry.name}@${version.version}: package file ${local} not found`);
-          failed += 1;
-        }
+      if (!version.package_url.startsWith("https://")) {
+        console.error(`FAIL ${entry.name}@${version.version}: package_url must be https`);
+        failed += 1;
       }
     }
     count += 1;
     console.log(`ok ${entry.name} (${parsed.data.versions.length} version(s))`);
+  }
+}
+
+const forbiddenDirs = ["submissions", path.join("public", "packages")];
+for (const relative of forbiddenDirs) {
+  const target = path.join(process.cwd(), relative);
+  if (!fs.existsSync(target)) continue;
+  const stack = [target];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    for (const item of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, item.name);
+      if (item.isDirectory()) stack.push(full);
+      else if (/\.(zip|xpi)$/i.test(item.name)) {
+        console.error(`FAIL ${path.relative(process.cwd(), full)}: package bytes must not be committed to the repository`);
+        failed += 1;
+      }
+    }
   }
 }
 

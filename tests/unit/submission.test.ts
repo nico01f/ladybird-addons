@@ -13,6 +13,7 @@ describe("submission.yml generator", () => {
     aiAssisted: true,
     channel: "dev",
     sha256: "b".repeat(64),
+    packageUrl: "https://store.example/packages/reading-list.zip",
     testedVersion: "2026.51.2",
     notes: "",
     example: false,
@@ -26,6 +27,7 @@ describe("submission.yml generator", () => {
     expect(parsed.ai_assisted).toBe(true);
     expect(parsed.channel_requested).toBe("dev");
     expect(parsed.sha256).toBe("b".repeat(64));
+    expect(parsed.package_url).toBe("https://store.example/packages/reading-list.zip");
     expect(parsed.notes).toBeUndefined();
   });
 });

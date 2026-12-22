@@ -5,16 +5,18 @@ A submission is a folder under `submissions/<slug>/` in a pull request against `
 ```
 submissions/<slug>/
   submission.yml
-  package.zip
 ```
 
 Rules:
 
 - One folder per extension. The folder name is the slug.
-- One package file (`.zip` or `.xpi`), at most 10 MB compressed.
+- Only `submission.yml` lives here. Package files (`.zip`, `.xpi`) must never be committed: the gates reject them.
+- The package is uploaded to external storage first and referenced by `package_url` (https only). Current storage is a
+  public Vercel Blob store: `npm run upload-package -- path/to/package.zip` prints the URL and SHA-256. Any HTTPS URL
+  that serves the exact bytes also works; the gates download it and verify the hash.
 - `submission.yml` follows the schema in `scanner/scan-pr.mjs` (`SubmissionSchema`). Generate it with the form on
   `/submit`.
-- `sha256` must match the package bytes. CI recomputes it and blocks the pull request on mismatch.
+- `sha256` must match the downloaded bytes. CI recomputes it and blocks the pull request on mismatch.
 - `source_url` must be a public URL that shows the source of the package.
 - `ai_assisted` must be accurate. False disclosure is a policy violation.
 - `channel_requested: release` requires a Mozilla-signed package and is limited to packages whose signature the

@@ -18,7 +18,7 @@ versions:
   - version: "1.0.0"
     sha256: "7d67fb67c2c10846195c71f1db8572e38c981f985951601622545bccc91fd918"
     size_bytes: 1150
-    package_url: /packages/hello-ladybird-1.0.0.zip
+    package_url: https://sxjbg6srfhru6vgj.public.blob.vercel-storage.com/packages/7d67fb67c2c10846195c71f1db8572e38c981f985951601622545bccc91fd918.zip
     signing: unsigned
     channel: dev
     ladybird_min: "2026.51.0"

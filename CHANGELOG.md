@@ -3,6 +3,19 @@
 All notable changes to this project are documented in this file. The format follows Keep a Changelog and the project
 uses Semantic Versioning for the portal and `schema_version` for the registry.
 
+## [Unreleased]
+
+### Changed
+
+- Package storage moved out of git to a public Vercel Blob store at content-addressed paths `packages/<sha256>.zip`.
+  `submission.yml` and the registry require an https `package_url`; committed `.zip`/`.xpi` files under `submissions/`
+  or `public/` are rejected by `validate:registry` and by the extension gates.
+- Gates download the package from `package_url` with https-only, 10 MB cap, 30 s timeout and redirect limit, verify
+  its SHA-256 against the submission and the registry, then scan the downloaded bytes.
+- Added `scripts/upload-package.mjs` (`npm run upload-package`) and `.env.example` with `BLOB_READ_WRITE_TOKEN`.
+- Package binaries purged from git history (`git filter-branch`) and the example package uploaded to Blob.
+- `/submit` form generates `package_url`; publish and security-gate docs updated; ADR-0006 added.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added

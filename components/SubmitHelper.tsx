@@ -12,6 +12,7 @@ type FormState = {
   aiAssisted: boolean;
   channel: "dev" | "release";
   sha256: string;
+  packageUrl: string;
   testedVersion: string;
   notes: string;
   example: boolean;
@@ -27,6 +28,7 @@ const INITIAL: FormState = {
   aiAssisted: false,
   channel: "dev",
   sha256: "",
+  packageUrl: "",
   testedVersion: "2026.51.2",
   notes: "",
   example: false,
@@ -48,6 +50,7 @@ export function buildSubmissionYml(state: FormState): string {
     `ai_assisted: ${state.aiAssisted}`,
     `channel_requested: ${state.channel}`,
     `sha256: ${state.sha256 || "<sha256 of your package.zip, lowercase hex>"}`,
+    `package_url: ${state.packageUrl || "https://<storage>/packages/<sha256>.zip"}`,
     `tested_ladybird_version: ${quote(state.testedVersion || "2026.51.2")}`,
   ];
   if (state.notes.trim()) lines.push(`notes: ${quote(state.notes.trim())}`);
@@ -181,6 +184,22 @@ export default function SubmitHelper() {
                   On macOS or Linux: <code>shasum -a 256 package.zip</code>
                 </div>
               </div>
+              <div className="col-12">
+                <label className="form-label" htmlFor="sub-package-url">
+                  Package URL (https, external storage)
+                </label>
+                <input
+                  id="sub-package-url"
+                  className="form-control mono"
+                  placeholder="https://<store>.public.blob.vercel-storage.com/packages/<sha256>.zip"
+                  value={state.packageUrl}
+                  onChange={(event) => update("packageUrl", event.target.value.trim())}
+                />
+                <div className="form-text">
+                  Upload the package to storage first. Never commit <code>.zip</code> or <code>.xpi</code> files to the
+                  repository; the gates reject them.
+                </div>
+              </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="sub-channel">
                   Channel requested
@@ -253,13 +272,16 @@ export default function SubmitHelper() {
             </pre>
             <ol className="small mb-0 ps-3">
               <li>
-                Fork <code>nico01f/ladybird-addons</code> on GitHub.
+                Upload the package to storage. A moderator can do it with{" "}
+                <code>npm run upload-package path/to/package.zip</code> (Vercel Blob, content-addressed URL), or use any
+                HTTPS URL that serves the exact bytes.
               </li>
               <li>
-                Create <code>submissions/&lt;slug&gt;/</code> with your <code>.zip</code> or <code>.xpi</code> package
-                and the <code>submission.yml</code> above.
+                Fork <code>nico01f/ladybird-addons</code> on GitHub and create{" "}
+                <code>submissions/&lt;slug&gt;/submission.yml</code> with the YAML above. The folder carries only the YAML;
+                never commit the package file.
               </li>
-              <li>Open a pull request. The extension gates run automatically and report in the checks tab.</li>
+              <li>Open a pull request. The extension gates download the package, verify the SHA-256 and scan it.</li>
               <li>
                 A moderator reviews the scan report and the package. Until then, nothing is merged to main.
               </li>

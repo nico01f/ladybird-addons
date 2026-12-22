@@ -12,11 +12,13 @@ flow and security gates live in this repository, and the portal is deployed on V
 
 ## How it works
 
-1. An author opens a pull request under `submissions/<slug>/` with a `.zip` or `.xpi` package and a `submission.yml`
-   that pins its SHA-256.
-2. GitHub Actions runs `ci` and `extension-gates`. The scanner checks the package structure, manifest, permissions,
-   code patterns, hidden content, secrets, signature metadata, heuristic malware signatures, and optionally a semantic
-   analysis when a model provider secret is configured. Reports are produced as JSON, Markdown and SARIF.
+1. An author uploads the package to external object storage (Vercel Blob today) and opens a pull request under
+   `submissions/<slug>/` with a `submission.yml` carrying the https `package_url` and the package SHA-256. Package
+   bytes are never committed to the repository; the gates reject committed `.zip` and `.xpi` files.
+2. GitHub Actions runs `ci` and `extension-gates`. The gates download the package from `package_url`, verify the
+   SHA-256 against the submission, and the scanner checks the package structure, manifest, permissions, code patterns,
+   hidden content, secrets, signature metadata, heuristic malware signatures, and optionally a semantic analysis when
+   a model provider secret is configured. Reports are produced as JSON, Markdown and SARIF.
 3. A moderator reviews the report, installs the package in Ladybird, and approves, requests changes or rejects.
 4. Only an approved pull request is merged to `main`. The registry entry pins the package hash, signing status,
    channel and permissions. Vercel deploys the portal from `main`.
@@ -28,7 +30,8 @@ owner (`@nico01f`), the `ci` and `extension-gates` checks, linear history, and b
 
 | Control | Where |
 |---------|-------|
-| Package limits and safe zip handling | `scanner/lib/readPackage.mjs` |
+| Package storage | Vercel Blob public store, content-addressed `packages/<sha256>.zip`, uploaded with `npm run upload-package`; no package bytes in git |
+| Package limits and safe zip handling | `scanner/lib/readPackage.mjs`, remote download guards in `scanner/lib/fetchPackage.mjs` |
 | Manifest and Ladybird compatibility rules | `scanner/checks/manifest.mjs` |
 | Code patterns, hidden content, underdeclared hosts | `scanner/checks/code.mjs` |
 | Secret scan | `scanner/checks/secrets.mjs` |
@@ -70,6 +73,7 @@ Open http://localhost:3000. Useful commands:
 
 ```
 npm run scan:example
+npm run upload-package -- path/to/package.zip   # needs BLOB_READ_WRITE_TOKEN (vercel env pull .env.local)
 node scanner/scan.mjs --input scanner/fixtures/mv2-clean.zip --format markdown
 node scanner/scan.mjs --input scanner/fixtures/remote-script.zip --gate
 cd scanner && npm test
@@ -85,7 +89,7 @@ cd scanner && npm test
 | `shared/permissions.json` | Plain-language messages for permissions, used by portal and scanner |
 | `scanner/` | Static and optional semantic scanner, CLI, pull request gate runner, fixtures, tests |
 | `registry/` | Published listings, one folder per extension |
-| `submissions/` | Pull request submissions and the example fixture |
+| `submissions/` | Pull request submission manifests (YAML only, no package bytes) and the example |
 | `docs/policies/` | Policies rendered on the site |
 | `docs/adr/` | Architectural decisions |
 | `docs/context.md` | Current state of the project for contributors |

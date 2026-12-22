@@ -1,6 +1,6 @@
 # ADR-0002: Hosting on Vercel and package storage in the repository for version 0.1
 
-Status: accepted
+Status: accepted. Package storage part superseded by ADR-0006 (Vercel Blob, content-addressed URLs).
 Date: 2026-12-22
 
 ## Context

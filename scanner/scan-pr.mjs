@@ -1,10 +1,17 @@
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import YAML from "yaml";
 import { z } from "zod";
+import { fetchPackage } from "./lib/fetchPackage.mjs";
 import { scanPath, serializeReport } from "./scan.mjs";
+
+const HttpsUrl = z
+  .string()
+  .url()
+  .refine((value) => value.startsWith("https://"), "package_url must be an https URL");
 
 const SubmissionSchema = z.object({
   schema_version: z.literal(1),
@@ -17,13 +24,14 @@ const SubmissionSchema = z.object({
   ai_assisted: z.boolean(),
   channel_requested: z.enum(["release", "dev"]),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  package_url: HttpsUrl,
   tested_ladybird_version: z.string().min(1).optional(),
   notes: z.string().max(1000).optional(),
   example: z.boolean().optional(),
 });
 
-function sha256File(file) {
-  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+function sha256Buffer(buffer) {
+  return crypto.createHash("sha256").update(buffer).digest("hex");
 }
 
 function changedFiles(baseSha) {
@@ -42,7 +50,21 @@ function changedFiles(baseSha) {
 async function main() {
   const baseSha = process.env.BASE_SHA || "";
   const outDir = path.resolve("scan-reports");
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ladybird-addons-gate-"));
   fs.mkdirSync(outDir, { recursive: true });
+
+  const downloads = new Map();
+
+  const download = async (url) => {
+    if (!downloads.has(url)) {
+      const buffer = await fetchPackage(url);
+      const ext = /\.xpi$/i.test(new URL(url).pathname) ? "xpi" : "zip";
+      const file = path.join(tmpDir, `${sha256Buffer(buffer).slice(0, 16)}.${ext}`);
+      fs.writeFileSync(file, buffer);
+      downloads.set(url, { buffer, sha256: sha256Buffer(buffer), file });
+    }
+    return downloads.get(url);
+  };
 
   const files = changedFiles(baseSha);
   const submissionDirs = new Set();
@@ -56,7 +78,7 @@ async function main() {
 
   const gateErrors = [];
   const summaries = [];
-  const scannedPackages = new Set();
+  const scanned = new Set();
 
   const writeReports = (label, report) => {
     fs.writeFileSync(path.join(outDir, `${label}.report.json`), serializeReport(report, "json"));
@@ -71,6 +93,15 @@ async function main() {
       gateErrors.push(`submissions/${slug}: missing submission.yml`);
       continue;
     }
+    const committedPackages = fs.existsSync(dir)
+      ? fs.readdirSync(dir).filter((name) => /\.(zip|xpi)$/i.test(name))
+      : [];
+    if (committedPackages.length > 0) {
+      gateErrors.push(
+        `submissions/${slug}: package files must not be committed to the repository (${committedPackages.join(", ")}). Upload the package to storage and reference it with package_url`,
+      );
+      continue;
+    }
     let submission;
     try {
       submission = SubmissionSchema.parse(YAML.parse(fs.readFileSync(submissionFile, "utf8")));
@@ -82,29 +113,26 @@ async function main() {
       gateErrors.push(`submissions/${slug}: slug in submission.yml (${submission.slug}) must match folder name`);
       continue;
     }
-    const packages = fs
-      .readdirSync(dir)
-      .filter((name) => /\.(zip|xpi)$/i.test(name))
-      .map((name) => path.join(dir, name));
-    if (packages.length !== 1) {
-      gateErrors.push(`submissions/${slug}: exactly one .zip or .xpi package is required (found ${packages.length})`);
+    let pkg;
+    try {
+      pkg = await download(submission.package_url);
+    } catch (error) {
+      gateErrors.push(`submissions/${slug}: ${error.message}`);
       continue;
     }
-    const packageFile = packages[0];
-    const actualSha = sha256File(packageFile);
-    if (actualSha !== submission.sha256) {
+    if (pkg.sha256 !== submission.sha256) {
       gateErrors.push(
-        `submissions/${slug}: sha256 mismatch (submission.yml says ${submission.sha256}, package is ${actualSha})`,
+        `submissions/${slug}: sha256 mismatch (submission.yml says ${submission.sha256}, downloaded package is ${pkg.sha256})`,
       );
       continue;
     }
     const label = `${slug}-${submission.version}`;
-    const report = await scanPath(packageFile, { submission, label });
+    const report = await scanPath(pkg.file, { submission, label: submission.package_url });
     writeReports(label, report);
-    scannedPackages.add(path.resolve(packageFile));
+    scanned.add(submission.package_url);
     summaries.push({ label: `submission ${slug}@${submission.version}`, report });
 
-    if (submission.channel_requested === "release" && report.verdict.allowedChannels.includes("release") === false) {
+    if (submission.channel_requested === "release" && !report.verdict.allowedChannels.includes("release")) {
       gateErrors.push(
         `submissions/${slug}: release channel requested but the scanner could not confirm a verified Mozilla signature (allowed: ${report.verdict.allowedChannels.join(", ") || "none"})`,
       );
@@ -126,27 +154,28 @@ async function main() {
       continue;
     }
     for (const version of entry.versions) {
-      if (typeof version.package_url !== "string" || !version.package_url.startsWith("/")) {
+      if (typeof version.package_url !== "string" || !version.package_url.startsWith("https://")) {
         gateErrors.push(
-          `registry/${slug}@${version.version}: package_url must be a site-relative path (/packages/...) so CI can verify the exact bytes`,
+          `registry/${slug}@${version.version}: package_url must be an https URL to external storage; packages are not stored in the repository`,
         );
         continue;
       }
-      const local = path.join("public", version.package_url.replace(/^\//, ""));
-      if (!fs.existsSync(local)) {
-        gateErrors.push(`registry/${slug}@${version.version}: package file ${local} does not exist`);
+      let pkg;
+      try {
+        pkg = await download(version.package_url);
+      } catch (error) {
+        gateErrors.push(`registry/${slug}@${version.version}: ${error.message}`);
         continue;
       }
-      const actualSha = sha256File(local);
-      if (actualSha !== version.sha256) {
+      if (pkg.sha256 !== version.sha256) {
         gateErrors.push(
-          `registry/${slug}@${version.version}: sha256 mismatch (registry says ${version.sha256}, file is ${actualSha})`,
+          `registry/${slug}@${version.version}: sha256 mismatch (registry says ${version.sha256}, downloaded package is ${pkg.sha256})`,
         );
         continue;
       }
-      if (scannedPackages.has(path.resolve(local))) continue;
+      if (scanned.has(version.package_url)) continue;
       const label = `registry-${slug}-${version.version}`;
-      const report = await scanPath(local, { label });
+      const report = await scanPath(pkg.file, { label: version.package_url });
       writeReports(label, report);
       summaries.push({ label: `registry ${slug}@${version.version}`, report });
       if (version.channel === "release" && report.signing.status !== "moz_signed") {
@@ -156,6 +185,8 @@ async function main() {
       }
     }
   }
+
+  fs.rmSync(tmpDir, { recursive: true, force: true });
 
   const lines = [];
   lines.push("# Extension security gates");
