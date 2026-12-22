@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a problem with the portal, the scanner or the registry
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or URL
+      placeholder: https://ladybird-addons.vercel.app
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or scan output
+      render: text

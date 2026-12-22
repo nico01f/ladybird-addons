@@ -1,0 +1,45 @@
+name: extension-gates
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extension-gates-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension-gates:
+    name: extension-gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scanner/package-lock.json
+      - run: npm ci --prefix scanner
+      - name: Scanner unit tests
+        run: npm test --prefix scanner
+      - name: Scan changed extension packages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Optional semantic analysis. Without both repository secrets the report says skipped_no_provider.
+          SCANNER_LLM_API_KEY: ${{ secrets.SCANNER_LLM_API_KEY }}
+          SCANNER_LLM_MODEL: ${{ vars.SCANNER_LLM_MODEL }}
+          SCANNER_LLM_BASE_URL: ${{ vars.SCANNER_LLM_BASE_URL }}
+        run: node scanner/scan-pr.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: scan-reports
+          path: scan-reports/
+          retention-days: 30

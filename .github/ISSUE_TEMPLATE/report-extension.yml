@@ -1,0 +1,38 @@
+name: Report an extension
+description: Report a published extension as malicious, broken or misleading
+title: "Report: <extension name> (<slug>)"
+labels: ["security"]
+body:
+  - type: input
+    id: slug
+    attributes:
+      label: Extension slug
+      placeholder: hello-ladybird
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Malicious or deceptive behavior
+        - Permissions exceed the description
+        - Broken install or broken feature
+        - Misrepresentation or impersonation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you observe?
+      description: Do not include personal data or credentials.
+    validations:
+      required: true

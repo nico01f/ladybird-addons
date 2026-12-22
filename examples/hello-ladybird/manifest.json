@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "Hello Ladybird",
+  "version": "1.0.0",
+  "description": "Reference extension used by the Ladybird Addons scanner test suite. Not intended for daily use.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "hello-ladybird@example.invalid"
+    }
+  },
+  "permissions": ["storage"],
+  "browser_action": {
+    "default_title": "Hello Ladybird",
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "description": "Heuristic signatures for extension code. These are pattern matches, not a full malware engine. Any hit requires moderator review.",
+  "signatures": [
+    {
+      "id": "SIG-MINER",
+      "severity": "high",
+      "name": "Browser crypto miner markers",
+      "pattern": "coinhive|coin-hive|cryptonight|monerominer|webminepool|minero\\.cc",
+      "message": "Code contains markers of browser-based crypto mining"
+    },
+    {
+      "id": "SIG-COOKIE-EXFIL",
+      "severity": "high",
+      "name": "Cookie read followed by network send",
+      "pattern": "document\\.cookie[\\s\\S]{0,400}(fetch\\s*\\(|XMLHttpRequest|sendBeacon|new WebSocket)",
+      "message": "Code appears to read cookies and send them over the network in the same file"
+    },
+    {
+      "id": "SIG-KEYLOG",
+      "severity": "high",
+      "name": "Keystroke capture with network send",
+      "pattern": "(addEventListener\\s*\\(\\s*['\"]key(down|press|up)['\"][\\s\\S]{0,500}(fetch\\s*\\(|XMLHttpRequest|sendBeacon|new WebSocket)|(fetch\\s*\\(|XMLHttpRequest|sendBeacon|new WebSocket)[\\s\\S]{0,500}addEventListener\\s*\\(\\s*['\"]key(down|press|up)['\"])",
+      "message": "Code combines keyboard listening with a network request"
+    },
+    {
+      "id": "SIG-CLIPBOARD-EXFIL",
+      "severity": "medium",
+      "name": "Clipboard read with network send",
+      "pattern": "readText\\s*\\([\\s\\S]{0,300}(fetch\\s*\\(|XMLHttpRequest|sendBeacon|new WebSocket)",
+      "message": "Code reads the clipboard and contacts the network in the same file"
+    },
+    {
+      "id": "SIG-WEBHOOK",
+      "severity": "medium",
+      "name": "Webhook endpoint in code",
+      "pattern": "discord(app)?\\.com/api/webhooks/|hooks\\.slack\\.com/services/|api\\.telegram\\.org/bot",
+      "message": "Code references a chat webhook or bot endpoint, a common exfiltration channel"
+    },
+    {
+      "id": "SIG-PHISH-FORM",
+      "severity": "medium",
+      "name": "Form posting to a remote host",
+      "pattern": "<form[^>]+action\\s*=\\s*['\"]https?://",
+      "message": "Extension page contains a form that posts data to a remote site"
+    },
+    {
+      "id": "SIG-EVAL-OBFUSCATED",
+      "severity": "high",
+      "name": "Decoded blob executed",
+      "pattern": "(eval|new Function)\\s*\\([\\s\\S]{0,80}atob\\s*\\(|atob\\s*\\([\\s\\S]{0,120}(eval|new Function)\\s*\\(",
+      "message": "Code decodes an embedded blob and executes it"
+    }
+  ]
+}
