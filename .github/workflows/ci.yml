@@ -35,8 +35,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Software bill of materials
         run: |
-          npm sbom --sbom-format cyclonedx > sbom-portal.cdx.json
-          (cd scanner && npm sbom --sbom-format cyclonedx > ../sbom-scanner.cdx.json)
+          npm sbom --sbom-format cyclonedx --omit=dev > sbom-portal.cdx.json
+          (cd scanner && npm sbom --sbom-format cyclonedx --omit=dev > ../sbom-scanner.cdx.json)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sbom
